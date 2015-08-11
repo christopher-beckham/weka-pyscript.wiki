@@ -48,7 +48,7 @@ def describe(args, model):
 
 def test(args, model):
     X_test = args["X_test"]
-    return predict_proba(X_test)
+    return model.predict_proba(X_test).tolist()
 ```
 
 Ok, now add the following code at the end of `driver.py`:
@@ -73,3 +73,82 @@ for pred in preds:
 ```
 
 In this block of code we simply define the test set to be the same as the training set and insert it into `args` with the name `X_test`. Then, we invoke the `test()` method, providing `args` and the model that we trained earlier by calling the `train()` function. What is returned by `test()` is an n*k array, where n = the number of test instances and k = the number of classes (an array of probability distributions).
+
+Ok, now it's time to test this script properly (i.e. using WEKA, rather than `driver.py`). Run this in the terminal:
+
+```
+java weka.Run weka.classifiers.pyscript.PyScriptClassifier \
+-fn scikit-rf.py \
+-xp "'num_trees'=10" \
+-t diabetes.arff
+```
+
+These were the results I obtained:
+
+```
+Options: -fn scikit-rf.py -xp 'num_trees'=10
+
+RandomForestClassifier with 10 trees
+
+Time taken to build model: 1.19 seconds
+Time taken to test model on training data: 0.14 seconds
+
+=== Error on training data ===
+
+Correctly Classified Instances         758               98.6979 %
+Incorrectly Classified Instances        10                1.3021 %
+Kappa statistic                          0.9712
+Quadratic Weighted Kappa 0.9712437095614666Mean absolute error                      0.1148
+Root mean squared error                  0.1701
+Relative absolute error                 25.2686 %
+Root relative squared error             35.6862 %
+Coverage of cases (0.95 level)         100      %
+Mean rel. region size (0.95 level)      80.0781 %
+Total Number of Instances              768
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0.994    0.026    0.986      0.994    0.990      0.971    0.999     1.000     tested_negative
+                 0.974    0.006    0.989      0.974    0.981      0.971    0.999     0.998     tested_positive
+Weighted Avg.    0.987    0.019    0.987      0.987    0.987      0.971    0.999     0.999
+
+
+=== Confusion Matrix ===
+
+   a   b   <-- classified as
+ 497   3 |   a = tested_negative
+   7 261 |   b = tested_positive
+
+
+
+=== Stratified cross-validation ===
+
+Correctly Classified Instances         566               73.6979 %
+Incorrectly Classified Instances       202               26.3021 %
+Kappa statistic                          0.3883
+Quadratic Weighted Kappa 0.3883035770613842Mean absolute error                      0.3195
+Root mean squared error                  0.42
+Relative absolute error                 70.3029 %
+Root relative squared error             88.1242 %
+Coverage of cases (0.95 level)          98.3073 %
+Mean rel. region size (0.95 level)      89.5833 %
+Total Number of Instances              768
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0.860    0.493    0.765      0.860    0.810      0.395    0.789     0.851     tested_negative
+                 0.507    0.140    0.660      0.507    0.574      0.395    0.789     0.642     tested_positive
+Weighted Avg.    0.737    0.370    0.729      0.737    0.727      0.395    0.789     0.778
+
+
+=== Confusion Matrix ===
+
+   a   b   <-- classified as
+ 430  70 |   a = tested_negative
+ 132 136 |   b = tested_positive
+
+```
