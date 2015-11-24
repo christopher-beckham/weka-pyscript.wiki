@@ -1,6 +1,6 @@
 In this page I will provide some example code on how to get started using PyScriptClassifier.
 
-If we look in the `datasets` folder in the root directory, there are a couple of ARFF files, but the one we'll focus on is `diabetes.arff` (it doesn't actually matter what ARFF we use in this example, as long as it's a classification dataset). In order to make things easy, we'll build a classifier with the help of Scikit-Learn (note that this is purely illustrative, because we could have simply used the `wekaPython` package to build a Scikit-Learn model instead).
+If we look in the `datasets` folder in the root directory, there are a couple of ARFF files, but the one we'll focus on is `iris.arff` (it doesn't actually matter what ARFF we use in this example, as long as it's a classification dataset). In order to make things easy, we'll use Scikit-Learn to build one of our scripts.
 
 To make things simple and easy to debug, we will start writing a Python script and test it out on the command line, and when we're finally done we will run it in WEKA. Let's create a Python script called `scikit-rf.py` and add the following:
 
@@ -23,12 +23,13 @@ def test(args, model):
     return model.predict_proba(X_test).tolist()
 ```
 
-Ok, while we can test this within WEKA and use the `-stdout` flag to debug the script, we can actually test the script entirely within Python if so we prefer and this can be done by adding the following code at the end of the script:
+Ok, now while we can test this within WEKA and use the `-stdout` flag to debug the script, we can actually test the script entirely within Python if so we prefer and this can be done by adding the following code at the end of the script:
 
 ```
 if __name__ == '__main__':
     f = ArffToArgs()
-    f.set_input("datasets/diabetes.arff")
+    f.set_input("datasets/iris.arff")
+    f.set_class_index("last") # default is "last" but let's do this anyway
     args = f.get_args()
     f.close()
 
@@ -47,13 +48,17 @@ for pred in preds:
   print pred
 ```
 
-In this block of code we simply define the test set to be the same as the training set and insert it into `args` with the name `X_test`. Then, we invoke the `test()` method, providing `args` and the model that we trained earlier by calling the `train()` function. What is returned by `test()` is an n*k array, where n = the number of test instances and k = the number of classes (an array of probability distributions).
+In this block of code we simply define the test set to be the same as the training set and insert it into `args` with the name `X_test` (we don't care that the test set is the training set because in this case, we just want to see how the script behaves). Then, we invoke the `test()` method, providing `args` and the model that we trained earlier by calling the `train()` function. What is returned by `test()` is an n*k array, where n = the number of test instances and k = the number of classes (an array of probability distributions).
 
-Ok, now it's time to test this script from WEKA. Run this in the terminal:
+Ok, now it's time to test this script from WEKA. Run this in the terminal (this defaults to a 10-fold cross-validation):
 
 ```
-java weka.Run .PyScriptClassifier -cmd python -script scikit-rf.py \
-    -args "'num_trees'=10" -t datasets/diabetes.arff
+java weka.Run .PyScriptClassifier \
+    -cmd python \
+    -script scikit-rf.py \
+    -args "num_trees=10" \
+    -t datasets/diabetes.arff \
+    -c last
 ```
 
 These were the results I obtained:
@@ -101,7 +106,7 @@ Weighted Avg.    0.987    0.019    0.987      0.987    0.987      0.971    0.999
 Correctly Classified Instances         566               73.6979 %
 Incorrectly Classified Instances       202               26.3021 %
 Kappa statistic                          0.3883
-Quadratic Weighted Kappa 0.3883035770613842Mean absolute error                      0.3195
+Mean absolute error                      0.3195
 Root mean squared error                  0.42
 Relative absolute error                 70.3029 %
 Root relative squared error             88.1242 %
