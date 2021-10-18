@@ -6,7 +6,7 @@ To make things simple and easy to debug, we will start writing a Python script a
 
 ```
 from sklearn.ensemble import RandomForestClassifier
-from pyscript.pyscript import ArffToArgs
+from wekapyscript import ArffToArgs
 
 def train(args):
     X_train = args["X_train"]
